@@ -1,0 +1,11 @@
+{
+  "name": "hrv-trainer",
+  "version": "0.1.0",
+  "description": "Coherent-breathing biofeedback and HRV analysis in the browser, for any BLE heart rate sensor that reports RR intervals",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8123 --directory app"
+  },
+  "license": "MIT"
+}

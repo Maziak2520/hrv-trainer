@@ -1,0 +1,376 @@
+/* Calm, high contrast, generous whitespace, restrained motion.
+   Legible at arm's length: the user is breathing, not leaning into the screen. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f5f3;
+  --surface: #ffffff;
+  --surface-2: #eaece8;
+  --text: #14171b;
+  --muted: #5b6270;
+  --line: #d9dce1;
+  --grid: #e6e8ec;
+  --accent: #1f6b7c;
+  --accent-soft: #cfe3e8;
+  --warm: #9d5228;
+  --good: #2c6b48;
+  --warn: #7d5510;
+  --bad: #9d2f27;
+
+  --radius: 14px;
+  --gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  --pad: clamp(1rem, 2.2vw, 1.75rem);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1013;
+    --surface: #161a1f;
+    --surface-2: #1d2229;
+    --text: #e9ecef;
+    --muted: #98a1ad;
+    --line: #2b3239;
+    --grid: #232a31;
+    --accent: #6cb6c7;
+    --accent-soft: #1d3a43;
+    --warm: #dd9464;
+    --good: #6cc294;
+    --warn: #d6ac5e;
+    --bad: #e0776b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Author rules like `.session-bar { display: flex }` would otherwise beat the UA's
+   `[hidden] { display: none }`, and a hidden panel would stay on screen. */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: clamp(16px, 1.05vw, 18px);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 0.4em; }
+h1 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+h2 { font-size: clamp(1.15rem, 1.7vw, 1.4rem); }
+h3 { font-size: 1rem; }
+p { margin: 0 0 0.8em; }
+p:last-child { margin-bottom: 0; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.tnum { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------------------------------------------------------------- chrome */
+
+#app-header {
+  display: flex; align-items: baseline; gap: var(--gap);
+  padding: 0.9rem var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky; top: 0; z-index: 5;
+}
+.brand { font-weight: 600; text-decoration: none; color: var(--text); letter-spacing: -0.01em; }
+#app-nav { display: flex; gap: 1.1rem; margin-left: auto; }
+#app-nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+#app-nav a[aria-current="page"] { color: var(--text); text-decoration: underline; }
+
+/* Identity and sync status. Ordered after the nav but pushed to its own line on narrow screens,
+   so it is always present and never competes with the navigation for space. */
+#app-account { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+#app-nav { margin-left: auto; }
+#app-account { margin-left: 0.4rem; }
+@media (max-width: 40rem) {
+  #app-header { flex-wrap: wrap; row-gap: 0.5rem; }
+  #app-account { margin-left: 0; width: 100%; }
+}
+
+#app-banner:not(:empty) {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--pad) var(--pad) 0;
+}
+.claim-offer { display: grid; gap: 0.6rem; }
+.claim-offer p { margin: 0; }
+
+body.in-session #app-header { display: none; }
+body.in-session #app-banner { display: none; }
+
+/* The one exception to hiding the chrome during a session, and it is not a style preference.
+   Everything above is hidden so the breathing guide has the screen — but a guest's banner is the
+   only thing telling them the next twenty minutes are not being kept, and finding that out
+   afterwards is the whole failure this mode has to avoid. So the headline stays and only the
+   detail (counts, download button, explanation) collapses: mid-session is not the moment to offer
+   a download, and it is not the moment to take space from the pacer either. */
+body.in-session #app-banner.guest { display: block; padding: 0.5rem var(--pad) 0; }
+body.in-session #app-banner.guest .guest-detail { display: none; }
+body.in-session #app-banner.guest .notice { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+
+.guest-banner { display: grid; gap: 0.6rem; }
+.guest-banner p { margin: 0; }
+
+#view {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--pad);
+}
+body.in-session #view { max-width: 1280px; padding-bottom: 6.5rem; }
+
+#toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+  background: var(--text); color: var(--bg);
+  padding: 0.6rem 1rem; border-radius: 999px;
+  font-size: 0.9rem; z-index: 50; max-width: min(90vw, 40rem);
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--pad);
+}
+.stack { display: grid; gap: var(--gap); }
+.row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.spread { display: flex; gap: var(--gap); justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
+
+.section-title { display: flex; align-items: baseline; gap: 0.75rem; margin: 0.5rem 0 0; }
+.section-title h2 { margin: 0; }
+
+/* ---------------------------------------------------------------- buttons */
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+@media (prefers-color-scheme: dark) { button.primary { color: #0e1013; } }
+button.big { padding: 0.8rem 1.6rem; font-size: 1.05rem; }
+/* Irreversible. Used by Stop in a session and by clearing a device, and it should look the same
+   in both places -- this rule was scoped to the session bar, so the clear button read as ordinary. */
+button.stop { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+button.link { border: 0; background: none; color: var(--accent); padding: 0.2rem; text-decoration: underline; }
+
+/* ---------------------------------------------------------------- chips */
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.2rem 0.7rem; font-size: 0.82rem; color: var(--muted);
+  background: var(--surface);
+  white-space: nowrap;
+}
+.chip.sim { color: var(--warm); border-color: var(--warm); font-weight: 600; }
+.chip.live { color: var(--good); border-color: var(--good); }
+.chip.ok { color: var(--good); border-color: var(--good); }
+.chip.warn { color: var(--warn); border-color: var(--warn); }
+.chip.bad { color: var(--bad); border-color: var(--bad); font-weight: 600; }
+.chip.off { color: var(--muted); }
+
+.notice {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--muted);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-2);
+  font-size: 0.95rem;
+}
+.notice.warn { border-left-color: var(--warn); }
+.notice.bad { border-left-color: var(--bad); }
+.notice.sim { border-left-color: var(--warm); }
+
+/* ---------------------------------------------------------------- home */
+
+.sensor-card { display: grid; gap: var(--gap); }
+.sensor-hr { display: flex; align-items: baseline; gap: 0.5rem; }
+.sensor-hr .value { font-size: clamp(2.4rem, 5vw, 3.4rem); font-weight: 300; letter-spacing: -0.03em; }
+.sensor-hr .unit { color: var(--muted); }
+
+.switch { display: flex; align-items: flex-start; gap: 0.7rem; cursor: pointer; }
+.switch input { margin-top: 0.35rem; width: 1.1rem; height: 1.1rem; accent-color: var(--warm); }
+.switch .label { font-weight: 600; }
+
+.protocol-grid {
+  display: grid; gap: var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+.protocol-card { display: flex; flex-direction: column; gap: 0.6rem; }
+.protocol-card h3 { margin: 0; }
+.protocol-card .blurb { color: var(--muted); font-size: 0.92rem; flex: 1; }
+.protocol-card .meta { font-size: 0.85rem; color: var(--muted); }
+.protocol-card.blocked { background: var(--surface-2); }
+.protocol-card.blocked h3 { color: var(--muted); }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.data th, table.data td { text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data th { color: var(--muted); font-weight: 500; }
+.table-scroll { overflow-x: auto; }
+
+/* ---------------------------------------------------------------- session */
+
+.session { display: grid; gap: var(--gap); }
+
+.session-top { display: flex; align-items: baseline; gap: var(--gap); flex-wrap: wrap; }
+.session-top .name { font-weight: 600; }
+.session-clock { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.session-clock .of { color: var(--muted); font-size: 0.9rem; }
+
+.progress { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s linear; }
+
+.session-grid {
+  display: grid; gap: var(--gap);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+}
+@media (max-width: 860px) { .session-grid { grid-template-columns: 1fr; } }
+
+.breath-panel { position: relative; display: grid; gap: var(--gap); }
+.breath-stage { position: relative; }
+.breath-stage canvas { display: block; width: 100%; height: clamp(190px, 29vh, 340px); }
+.breath-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.2rem; pointer-events: none; text-align: center;
+}
+.breath-overlay .instruction { font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 300; letter-spacing: 0.01em; }
+.breath-overlay .count { font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 200; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.breath-overlay .rate { color: var(--muted); font-size: 0.85rem; }
+
+.coach {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+@media (prefers-color-scheme: dark) { .coach { color: var(--text); } }
+
+.measure-panel { display: grid; gap: var(--gap); place-items: center; text-align: center; padding-block: clamp(1.5rem, 5vh, 3.5rem); }
+.measure-panel .big { font-size: clamp(3rem, 8vw, 5rem); font-weight: 200; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+
+.side { display: grid; gap: var(--gap); }
+
+.metric-label { font-size: 0.82rem; color: var(--muted); text-transform: none; letter-spacing: 0.01em; }
+.metric-value { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.metric-value .unit { font-size: 0.42em; color: var(--muted); font-weight: 400; margin-left: 0.25em; letter-spacing: 0; }
+
+.gauge-panel canvas { display: block; width: 100%; height: 92px; }
+.gauge-reason { color: var(--warn); font-size: 0.9rem; }
+
+.bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); width: 0%; }
+
+.amp-panel canvas { display: block; width: 100%; height: 74px; }
+.wave-panel canvas { display: block; width: 100%; height: clamp(130px, 17vh, 220px); }
+
+/* The whole session has to fit on one screen: the user is breathing, not scrolling. */
+body.in-session .panel { padding: clamp(0.8rem, 1.4vw, 1.15rem); }
+body.in-session .stack { gap: clamp(0.6rem, 1vw, 1rem); }
+body.in-session .metric-value { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+
+.session-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; gap: 0.8rem; align-items: center; justify-content: flex-end;
+  padding: 0.8rem var(--pad);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.session-bar .status { margin-right: auto; color: var(--muted); font-size: 0.9rem; }
+
+.overlay-card { display: grid; gap: var(--gap); max-width: 34rem; }
+
+/* forms */
+
+.form-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+label.field { display: grid; gap: 0.3rem; font-size: 0.9rem; }
+label.field .hint { color: var(--muted); font-size: 0.8rem; }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.6rem; width: 100%;
+}
+textarea { min-height: 4.5rem; resize: vertical; }
+.field-wide { grid-column: 1 / -1; }
+
+/* results */
+
+.result-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.result-grid .cell { display: grid; gap: 0.1rem; }
+
+/* history */
+
+.chart-card { display: grid; gap: 0.7rem; }
+.chart-card canvas { display: block; width: 100%; height: clamp(200px, 30vh, 300px); }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+.legend .key { display: inline-flex; align-items: center; gap: 0.4rem; }
+.legend .swatch { width: 0.85rem; height: 0.85rem; border-radius: 3px; display: inline-block; }
+
+.prose { max-width: 44rem; }
+.prose h2 { margin-top: 1.6em; }
+.prose ul { padding-left: 1.2rem; }
+.prose li { margin-bottom: 0.4em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress > div { transition: none; }
+}
+
+/* A button that reads as a link. Used for Sign out in the header, where a full button would
+   compete with the session chips it sits beside. */
+.linkish {
+  background: none;
+  border: 0;
+  padding: 0 0.15rem;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.linkish:hover,
+.linkish:focus-visible { color: var(--fg); }
+
+
+/* A session lasts ten to twenty minutes, and `body.in-session` hides the header and banner so the
+   breathing screen is uncluttered. That silently hid the alerts that matter MOST during a session:
+   "your sign-in has expired" and a sync conflict. Invisible for the whole session means the user
+   finishes, closes the tab, and only then discovers nothing was saved.
+   Keep them visible, collapsed to a single line so they do not compete with the breathing guide. */
+body.in-session #app-banner.alert {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--bad, #d98b8b);
+}
+body.in-session #app-banner.alert h2,
+body.in-session #app-banner.alert p:not(:first-of-type),
+body.in-session #app-banner.alert .detail { display: none; }

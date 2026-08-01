@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>HRV training</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header id="app-header">
+    <a class="brand" href="#/">HRV training</a>
+    <nav id="app-nav">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/history" data-route="history">History</a>
+      <a href="#/about" data-route="about">About</a>
+    </nav>
+  </header>
+
+  <!-- Filled by main.js: who is signed in, and anything about sync the user has to act on. -->
+  <div id="app-banner"></div>
+
+  <main id="view">
+    <!--
+      Shown until main.js replaces it. If the app's JavaScript fails to link — which happens when a
+      browser holds half the module graph from a previous deployment — nothing in main.js runs,
+      including its own error handling, and the result is a completely blank page with no
+      explanation. That happened to a real user. This is the floor: whatever else breaks, the page
+      says something.
+    -->
+    <div id="boot-fallback" class="panel stack">
+      <h1>Loading</h1>
+      <p class="muted">If this stays on screen, the app failed to start.</p>
+      <p>
+        The usual cause is a browser holding part of an older version. A hard reload fixes it:
+        <strong>Shift</strong> and click reload, or <strong>Cmd-Shift-R</strong>.
+      </p>
+      <p class="muted">
+        Nothing is lost when this happens — sessions already recorded are in this browser's local
+        store and on the server, and neither is touched by a reload.
+      </p>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p style="padding:2rem">This app needs JavaScript. It records and analyses entirely in the browser; when you are signed in it also syncs finished sessions to your own account on the family server, and to nowhere else.</p>
+  </noscript>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

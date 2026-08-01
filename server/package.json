@@ -1,0 +1,14 @@
+{
+  "name": "hrv-server",
+  "version": "0.1.0",
+  "description": "Sync server for the HRV trainer. Authenticated solely by Cloudflare Access.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "jose": "^6.2.6"
+  }
+}

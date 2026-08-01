@@ -1,0 +1,21 @@
+{
+  "_comment": [
+    "Copy to family.json. Who may have a record in this application.",
+    "",
+    "This is the SECOND gate. Cloudflare Access decides who reaches the origin; this decides whose",
+    "record exists. Both must agree, so an Access policy loosened or attached to the wrong",
+    "application is not on its own enough for someone to self-provision an account.",
+    "",
+    "Matching is on the OIDC 'sub' once known, falling back to email. Email is mutable and",
+    "reassignable, so after someone's first login record their 'sub' here and the email becomes",
+    "documentation. Removing an entry revokes access immediately without touching Cloudflare.",
+    "",
+    "If more than one email domain is in play, the Access policy must be an explicit email",
+    "allowlist -- never a bare domain rule, and never 'any Google account'."
+  ],
+
+  "members": [
+    { "email": "you@example.com",     "display_name": "You" },
+    { "email": "someone@example.org", "display_name": "Someone", "sub": "fill-in-after-first-login" }
+  ]
+}
