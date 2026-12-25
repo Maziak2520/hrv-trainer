@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 INDEPENDENT REFERENCE IMPLEMENTATION -- a second opinion on app/js/*.js.
 
@@ -65,7 +64,7 @@ form {"cases": [ {"id": ..., "kind": ..., ...}, ... ]} and writes
 """
 
 import cmath
-import csv  # noqa: F401  -- part of the permitted stdlib surface; used by load_rr_csv
+import csv
 import json
 import math
 import re
@@ -102,7 +101,7 @@ def _read_config_js(path=CONFIG_JS):
 
     # Comments carry prose containing numbers, so strip them before matching.
     src = re.sub(r"//[^\n]*", "", src)
-    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
 
     def number(name):
         m = re.search(rf"\b{name}\s*:\s*(-?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)", src)
@@ -158,8 +157,8 @@ def window_values(kind, n):
         # window is thought of as one period of a periodic sequence.
         return [0.5 - 0.5 * math.cos(2.0 * math.pi * i / n) for i in range(n)]
     raise ValueError(
-        "window kind %r is not one of rect | hann_symmetric | hann_periodic; "
-        "the convention must be named, not guessed" % (kind,)
+        f"window kind {kind!r} is not one of rect | hann_symmetric | hann_periodic; "
+        "the convention must be named, not guessed"
     )
 
 
@@ -189,7 +188,7 @@ def dft(x_re, x_im=None, m=None):
     if m is None:
         m = n
     if m < n:
-        raise ValueError("dft: transform length %d shorter than input %d" % (m, n))
+        raise ValueError(f"dft: transform length {m} shorter than input {n}")
     x = [complex(x_re[i], x_im[i]) for i in range(n)]
     w = _twiddles(m)
     out = []
@@ -209,7 +208,7 @@ def dft_half(x, m, window=None):
     """Bins 0..M/2 only -- all a one-sided PSD needs.  Same definition as `dft`."""
     n = len(x)
     if m < n:
-        raise ValueError("dft_half: transform length %d shorter than input %d" % (m, n))
+        raise ValueError(f"dft_half: transform length {m} shorter than input {n}")
     xs = list(x) if window is None else [x[i] * window[i] for i in range(n)]
     w = _twiddles(m)
     half = m // 2
@@ -285,7 +284,7 @@ def periodogram(x, fs, window="hann_symmetric", nfft=None):
     w = window_values(window, n)
     m = max(next_pow2(n), int(nfft or 0))
     if m & (m - 1):
-        raise ValueError("periodogram: nfft %d is not a power of two" % m)
+        raise ValueError(f"periodogram: nfft {m} is not a power of two")
 
     sum_w2 = sum(wi * wi for wi in w)
     spec = dft_half(x, m, window=w)
@@ -645,7 +644,7 @@ def resample_rr(t_sec, rr_ms, flags=None, fs=None):
 
     t0 = knot_t[0]
     span = knot_t[-1] - t0
-    count = int(math.floor(span * fs)) + 1
+    count = math.floor(span * fs) + 1
     if count < 16:
         return {"ok": False, "reason": "window too short",
                 "artifact_fraction": artifact_fraction}
@@ -745,7 +744,7 @@ def run_case(case):
         out["beats"] = len(rr)
         return out
 
-    raise ValueError("unknown case kind: %r" % (kind,))
+    raise ValueError(f"unknown case kind: {kind!r}")
 
 
 def _spectrum_report(spec):
@@ -795,8 +794,8 @@ def main(argv):
         cid = case["id"]
         try:
             results[cid] = run_case(case)
-        except Exception as exc:  # surfaced to the caller, never swallowed
-            results[cid] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+        except Exception as exc:  # noqa: BLE001 -- surfaced to the caller, never swallowed
+            results[cid] = {"error": f"{type(exc).__name__}: {exc}"}
 
     json.dump(
         {
