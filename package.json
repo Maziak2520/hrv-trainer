@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "check": "npm test && npm --prefix server test",
     "serve": "python3 -m http.server 8123 --directory app"
   },
   "license": "MIT"

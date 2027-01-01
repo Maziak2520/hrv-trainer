@@ -42,8 +42,7 @@ No sensor? Turn on **Simulate** and everything works on synthetic beats, labelle
 everywhere it appears.
 
 ```bash
-npm test                      # 234 tests, browser half
-cd server && npm test         # 78 tests, server half
+npm run check                 # all tests: browser half + server half (needs `npm ci` in server/ once)
 ```
 
 The multi-user server is optional. The app is fully functional standalone; the server only adds

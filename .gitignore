@@ -4,3 +4,4 @@ node_modules/
 .scratch/
 server/config/family.json
 data/
+__pycache__/
